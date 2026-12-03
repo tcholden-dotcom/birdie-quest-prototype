@@ -1946,7 +1946,7 @@ const AV_L={'bag-mini':'UklGRiwyAABXRUJQVlA4WAoAAAAQAAAAGwIAzwIAQUxQSE4XAAABCUhu
       im=new Image(); im.decoding='async';
       im.onload=function(){ p2changed(); };
       im.onerror=function(){ p2bad[key]=1; };
-      im.src=P2_DIR+key+'.webp';
+      im.src=P2_DIR+key+'.webp?v=hatfix1';
       p2im[key]=im;
     }
     return null;
@@ -1995,6 +1995,92 @@ const AV_L={'bag-mini':'UklGRiwyAABXRUJQVlA4WAoAAAAQAAAAGwIAzwIAQUxQSE4XAAABCUhu
     x.clearRect(0,0,w,h); x.putImageData(o,0,0);
     hairPunchCache[key]=c;
     return c;
+  }
+  /* ---- hat fit helpers (hat-fix pass): coverage profile, hair clip envelope, contact shadow, bucket brim back ---- */
+  var hatProfCache={}, hairClipCache={}, hatShadowCache={}, brimBackCache={};
+  function hatProfile(hatIm, key){
+    if(hatProfCache[key]) return hatProfCache[key];
+    var c=canvasOf(hatIm), w=c.width, h=c.height, d=c.getContext('2d').getImageData(0,0,w,h).data, lim=Math.round(h*0.45);
+    var bot=new Int32Array(w).fill(-1), top=new Int32Array(w).fill(-1), X0=w, X1=-1, x, y, med=[0,0,0], mw=0;
+    for(x=0;x<w;x++){ for(y=0;y<lim;y++){ var al=d[(y*w+x)*4+3]; if(al>140){ bot[x]=y; if(top[x]<0) top[x]=y; } } if(bot[x]>=0){ if(x<X0) X0=x; if(x>X1) X1=x; } }
+    for(var i=0;i<w*lim;i+=3){ var q=i*4; if(d[q+3]>250){ med[0]+=d[q]; med[1]+=d[q+1]; med[2]+=d[q+2]; mw++; } }
+    var P={w:w,h:h,bot:bot,top:top,X0:X0,X1:X1,lb:X1>=X0?bot[X0]:0,rb:X1>=X0?bot[X1]:0,cx:(X0+X1)/2,data:d,
+      color:mw?[med[0]/mw,med[1]/mw,med[2]/mw]:[120,120,120]};
+    hatProfCache[key]=P; return P;
+  }
+  // hair under a closed hat: everything the hat covers goes (hat wins); below the hat the hair may only fan out
+  // gradually from the hat's bottom edge, with a soft falloff instead of a hard cut line
+  var HAIR_FLARE={afro:1, curly:1, wavy:1, spiky:1};
+  function hairClipFor(hatIm, key, style, type){
+    var ck=key+'|'+(HAIR_FLARE[style]?'f':'s');
+    if(hairClipCache[ck]) return hairClipCache[ck];
+    var P=hatProfile(hatIm, key), w=P.w, h=P.h, bot=P.bot, X0=P.X0, X1=P.X1;
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d'), o=x.createImageData(w,h), od=o.data;
+    if(X1>=X0){
+      var flare=!!HAIR_FLARE[style];
+      var s=flare ? (type==='bucket'?0.40:0.30) : 1.1, f=flare?4.0:2.0;
+      var cx=P.cx, hwL=cx-X0+1, hwR=X1-cx+1, yy, xx, rem, r2, ys, hw, d, q;
+      for(yy=0; yy<h; yy++){
+        for(xx=0; xx<w; xx++){
+          if(xx>=X0 && xx<=X1 && bot[xx]>=0){ rem=(bot[xx]-2-yy)/1.5; }
+          else { ys=xx<X0?P.lb:P.rb; rem=(ys-1-yy)/1.5; }
+          rem=rem<0?0:rem>1?1:rem;
+          ys=xx<cx?P.lb:P.rb; hw=xx<cx?hwL:hwR;
+          var allow=hw+(yy>ys? s*(yy-ys):0);
+          d=Math.abs(xx-cx)-allow;
+          r2=(d+f*0.25)/f; r2=r2<0?0:r2>1?1:r2; r2=r2*r2*(3-2*r2);
+          if(r2>rem) rem=r2;
+          if(rem>0){ q=(yy*w+xx)*4; od[q]=od[q+1]=od[q+2]=255; od[q+3]=Math.round(rem*255); }
+        }
+      }
+    }
+    x.putImageData(o,0,0);
+    // soften the cut where the hat's bottom edge jumps (bucket brim corners): fade, don't slice
+    var c2=document.createElement('canvas'); c2.width=w; c2.height=h;
+    var x2=c2.getContext('2d'); x2.filter='blur(2.4px)'; x2.drawImage(c,0,0); x2.filter='none'; x2.drawImage(c,0,0);
+    hairClipCache[ck]=c2; return c2;
+  }
+  // soft contact shadow the hat casts on the forehead/hair: works for every skin tone (darkens what is there)
+  function hatShadowFor(hatIm, key, dy){
+    var ck=key+'|'+(dy||0);
+    if(hatShadowCache[ck]) return hatShadowCache[ck];
+    var w=hatIm.naturalWidth||hatIm.width, h=hatIm.naturalHeight||hatIm.height;
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d');
+    x.filter='blur(2.2px)'; x.drawImage(hatIm,0,(dy||0)+3); x.filter='none';
+    x.globalCompositeOperation='source-in'; x.fillStyle='#000'; x.fillRect(0,0,w,h);
+    hatShadowCache[ck]=c; return c;
+  }
+  // bucket hats: the far side of the brim, seen behind the head, so the brim never shows see-through gaps
+  function brimBackFor(hatIm, key){
+    if(brimBackCache[key]) return brimBackCache[key];
+    var P=hatProfile(hatIm, key), w=P.w, h=P.h, d=P.data, lim=Math.round(h*0.45);
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d');
+    if(P.X1>P.X0){
+      var ctop=1e9, xx, yy;
+      for(xx=Math.round(P.cx-6); xx<=Math.round(P.cx+6); xx++) if(P.bot[xx]>=0 && P.bot[xx]<ctop) ctop=P.bot[xx];
+      var ybot=Math.max(P.lb,P.rb), hw=(P.X1-P.X0)/2, col=P.color;
+      var g=x.createLinearGradient(0,ctop,0,ybot);
+      g.addColorStop(0,'rgb('+Math.round(col[0]*0.30)+','+Math.round(col[1]*0.27)+','+Math.round(col[2]*0.24)+')');
+      g.addColorStop(1,'rgb('+Math.round(col[0]*0.52)+','+Math.round(col[1]*0.48)+','+Math.round(col[2]*0.43)+')');
+      x.fillStyle=g; x.beginPath();
+      var first=true;
+      // top edge: follow the inside of the hat; bottom edge: an arc between the two side-brim tips
+      for(yy=ctop-2; yy<=ybot; yy++){
+        var l=-1; for(xx=P.X0; xx<P.cx; xx++){ if(d[(yy*w+xx)*4+3]>140){ l=xx; break; } }
+        if(l<0) continue;
+        if(first){ x.moveTo(l+1,yy); first=false; } else x.lineTo(l+1,yy);
+      }
+      for(xx=P.X0; xx<=P.X1; xx+=2){ var t=(xx-P.cx)/hw, ya=ybot-2-16*(1-t*t); if(P.bot[xx]>ctop+15) ya=Math.max(ya,P.bot[xx]-1); x.lineTo(xx, ya); }
+      for(yy=ybot; yy>=ctop-2; yy--){
+        var r=-1; for(xx=P.X1; xx>P.cx; xx--){ if(d[(yy*w+xx)*4+3]>140){ r=xx; break; } }
+        if(r<0) continue; x.lineTo(r-1,yy);
+      }
+      x.closePath(); x.filter='blur(0.6px)'; x.fill(); x.filter='none';
+    }
+    brimBackCache[key]=c; return c;
   }
   function alphaArr(src, w, h){
     if(!src) return null;
@@ -2084,15 +2170,35 @@ const AV_L={'bag-mini':'UklGRiwyAABXRUJQVlA4WAoAAAAQAAAAGwIAzwIAQUxQSE4XAAABCUhu
     if(tp){ need.push('top-'+char+'-'+tp[0], tErase, 'tskin-'+char+'-'+tp[0]); }
     if(isTee) need.push('terase-'+char);
     if(isCap) need.push('hat-'+char+'-'+L.hat.type);
+    if(skinChanged) need.push('bskin-'+char, 'bfeat-'+char);
+    if(hairChanged) need.push('bhair-'+char);
     if(!p2Need(need)) return false;
     if(need.some(function(k){ return !p2(k); })) return false;
     var base=p2('body-'+char);
+    // full skin mask for the clean body plate (forehead up to the hairline, temples, ears, neck sides), so no
+    // native-tone patches show where a hat or hair meets the head; falls back to the old face mask
+    var skM=(skinChanged && p2('bskin-'+char)) || img('skin-'+char);
     if(skinChanged){
-      var sk=img('skin-'+char), lp=img('lip-'+char);
-      if(sk) base=recolorSkin(base, sk, lp, skinHex, img('feat-'+char));
+      // bfeat: colour-gated eye/brow/teeth hold made for this body plate (the old feature boxes left skin patches)
+      var bft=p2('bfeat-'+char);
+      if(skM) base=bft ? recolorSkin(base, skM, null, skinHex, bft) : recolorSkin(base, skM, img('lip-'+char), skinHex, img('feat-'+char));
     }
-    if(isTee) base=labShift(base, L.shirt.color, {mask:p2('terase-'+char), keep:img('skin-'+char)}, 'tee|'+char+'|'+L.shirt.color+'|'+skinHex);
-    if(isShorts) base=labShift(base, L.pants.color, {mask:p2('smask-'+char), keep:img('skin-'+char)}, 'sh|'+char+'|'+L.pants.color+'|'+skinHex+'|'+(isTee?L.shirt.color:''));
+    if(hairChanged && p2('bhair-'+char)){
+      // the short buzz baked into the body (crown, temples) follows the chosen hair colour, so nothing in the old
+      // colour peeks out from under a hat or around the hairline
+      var bhk='bh|'+char+'|'+skinHex+'|'+hairHex;
+      if(!recCache[bhk]){
+        var hb=canvasOf(base), hbx=hb.getContext('2d');
+        hbx.globalCompositeOperation='destination-in'; hbx.drawImage(p2('bhair-'+char),0,0,hb.width,hb.height);
+        hb.src='bh-'+char+skinHex;
+        var hbr=recolorHair(hb, hairHex);
+        var bc=canvasOf(base); bc.getContext('2d').drawImage(hbr,0,0);
+        recCache[bhk]=bc;
+      }
+      base=recCache[bhk];
+    }
+    if(isTee) base=labShift(base, L.shirt.color, {mask:p2('terase-'+char), keep:skM}, 'tee|'+char+'|'+L.shirt.color+'|'+skinHex);
+    if(isShorts) base=labShift(base, L.pants.color, {mask:p2('smask-'+char), keep:skM}, 'sh|'+char+'|'+L.pants.color+'|'+skinHex+'|'+(isTee?L.shirt.color:''));
     ctx.clearRect(0,0,w,h);
     function put(src){ if(src) drawContain(ctx, src, w, h, head); }
     function erase(src){ if(!src) return; ctx.save(); ctx.globalCompositeOperation='destination-out'; put(src); ctx.restore(); }
@@ -2147,25 +2253,11 @@ const AV_L={'bag-mini':'UklGRiwyAABXRUJQVlA4WAoAAAAQAAAAGwIAzwIAQUxQSE4XAAABCUhu
       if(hairChanged) hair=recolorHair(hair, hairHex);
       var ht=L.hat && L.hat.type;
       if(hatIm && ht!=='visor' && ht!=='crown'){
+        // hat wins: clip hair inside the hat's coverage; below the brim hair fans out naturally (soft edge, no hard cut)
         var hc=canvasOf(hair), hx=hc.getContext('2d');
         hx.globalCompositeOperation='destination-out';
-        hx.drawImage(hairPunchFor(hatIm, punchKey),0,0,hc.width,hc.height);
-        if(P2_PUFFY[style] && isCap){
-          // tidy volume under the hat: no hair wider than the brim, tapering in below it
-          // keep the puff inside a soft ellipse that starts at the brim edges, so the sides read as hair tucked under the hat
-          var sp=hatSpan(hatIm), sx=hc.width/(hatIm.naturalWidth||hatIm.width), sw=(sp.x1-sp.x0)*sx, hh=(sp.y1-sp.y0)*sx;
-          var hd=canvasOf(hatIm).getContext('2d').getImageData(0,0,hatIm.naturalWidth||hatIm.width,hatIm.naturalHeight||hatIm.height);
-          var edgeBot=function(xc){ var w0=hd.width, b=-1; for(var y=0;y<hd.height*0.45;y++){ if(hd.data[(y*w0+xc)*4+3]>140) b=y; } return b; };
-          var lb=Math.min(edgeBot(sp.x0), edgeBot(sp.x1))*sx;
-          var ecx=(sp.x0+sp.x1)/2*sx, rx=sw*0.58, k=Math.sqrt(1-Math.pow(0.5/0.58,2)), cyE=lb+0.75*hh, ry=(cyE-lb)/k;
-          var mk=document.createElement('canvas'); mk.width=hc.width; mk.height=hc.height;
-          var mx=mk.getContext('2d'); mx.fillStyle='#fff'; mx.fillRect(0,0,mk.width,mk.height);
-          mx.globalCompositeOperation='destination-out'; mx.filter='blur('+(2.0*sx).toFixed(1)+'px)';
-          mx.beginPath(); mx.ellipse(ecx, cyE, rx, ry, 0, 0, Math.PI*2); mx.fill();
-          var fl=0.45*(mk.height-cyE);
-          mx.beginPath(); mx.moveTo(ecx-rx, cyE-1); mx.lineTo(ecx+rx, cyE-1); mx.lineTo(ecx+rx+fl, mk.height+4); mx.lineTo(ecx-rx-fl, mk.height+4); mx.closePath(); mx.fill();
-          hx.drawImage(mk,0,0);
-        }
+        hx.drawImage(hairClipFor(hatIm, punchKey, style, ht),0,0,hc.width,hc.height);
+        hx.globalCompositeOperation='source-over';
         hair=hc;
       } else if(hatIm && ht==='crown'){
         // perch the crown on top of tall hair instead of sinking into it
@@ -2186,7 +2278,16 @@ const AV_L={'bag-mini':'UklGRiwyAABXRUJQVlA4WAoAAAAQAAAAGwIAzwIAQUxQSE4XAAABCUhu
       var sh=document.createElement('canvas'); sh.width=hatIm.naturalWidth||hatIm.width; sh.height=hatIm.naturalHeight||hatIm.height;
       sh.getContext('2d').drawImage(hatIm,0,hatDy); hatIm=sh;
     }
-    if(hatIm) put(hatIm);
+    if(hatIm){
+      var htp=L.hat && L.hat.type;
+      if(isCap && htp==='bucket'){
+        ctx.save(); ctx.globalCompositeOperation='destination-over'; put(brimBackFor(hatIm, punchKey)); ctx.restore();
+      }
+      if(isCap && htp!=='crown'){
+        ctx.save(); ctx.globalCompositeOperation='source-atop'; ctx.globalAlpha=(htp==='visor'?0.22:0.30); put(hatShadowFor(hatIm, punchKey, hatDy)); ctx.restore();
+      }
+      put(hatIm);
+    }
     putIt(L.bag);
     return true;
   }

@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b5d2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Anders Golf – Prototype</title>
+<meta name="apple-mobile-web-app-title" content="Birdie Quest">
+<meta name="application-name" content="Birdie Quest">
+<title>Birdie Quest</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/bq-icon-32.png?v=logo1">
+<link rel="icon" type="image/png" sizes="192x192" href="brand/bq-icon-192.png?v=logo1">
+<link rel="apple-touch-icon" sizes="180x180" href="brand/bq-icon-180.png?v=logo1">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   --green:#0b5d2e; --green2:#0f7a3b; --green3:#14954a; --deep:#063d1e;
@@ -89,10 +95,20 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .sheet p{color:var(--muted);margin:6px 0 14px;line-height:1.4}
 
 /* ---------- home ---------- */
-.home-top{display:flex;align-items:center;gap:10px;padding:6px 16px 0}
-.home-top .hi{flex:1}
+.home-top{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 16px 0}
+.home-brand{display:flex;align-items:center;gap:8px;min-height:46px}
+.home-logo{width:36px;height:36px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.28))}
+.home-word{flex:1;font-size:18px;font-weight:900;letter-spacing:-.3px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.home-word em{color:var(--gold);font-style:normal}
+.home-top .hi{flex:none}
 .home-top .hi b{display:block;font-size:24px;font-weight:900}
 .home-top .hi span{color:var(--muted);font-weight:700;font-size:14px}
+.onb-logo img{width:100%;height:100%;display:block;object-fit:contain}
+.set-brand{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.set-brand img{width:52px;height:52px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.set-brand .nm{font-size:20px;font-weight:900;letter-spacing:-.3px;line-height:1.15}
+.set-brand .nm em{color:var(--gold);font-style:normal}
+.set-brand small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-top:1px}
 .globe-area{position:relative;flex:1;min-height:300px;display:flex;align-items:flex-end;justify-content:center}
 .globe-wrap{position:relative;width:250px;height:250px;margin-bottom:6px}
 .globe-wrap canvas{width:250px;height:250px;display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 0 22px rgba(120,210,255,.45))}
@@ -1200,7 +1216,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </style>
 </head>
 <body>
-<div class="desk-note"><b>⛳ Anders Golf — clickable prototype</b>Designed by Anders. Tap, drag and swipe around. Everything here is placeholder content; no real purchases, GPS, or posting.</div>
+<div class="desk-note"><b>Birdie Quest — clickable prototype</b>Designed by Anders. Tap, drag and swipe around. Everything here is placeholder content; no real purchases, GPS, or posting.</div>
 <div class="phone" id="phone">
   <div class="statusbar"><span>9:41</span><div class="notch"></div><div class="icons">
     <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
@@ -1210,9 +1226,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <!-- HOME -->
   <section class="screen active" id="s-home">
     <div class="home-top">
+      <div class="home-brand">
+        <img class="home-logo" src="brand/bq-mark-256.webp?v=logo1" width="36" height="36" alt="">
+        <div class="home-word">Birdie <em>Quest</em></div>
+        <span class="chip pts"><i class="ball"></i><span class="ptsval">2,450</span></span>
+        <button class="pfp" data-avatar="head" onclick="go('me','tab')" aria-label="Profile"></button>
+      </div>
       <div class="hi"><b id="homeHi">Hey, Anders! 👋</b><span id="homeSub">Ready to crush some golf?</span></div>
-      <span class="chip pts"><i class="ball"></i><span class="ptsval">2,450</span></span>
-      <button class="pfp" data-avatar="head" onclick="go('me','tab')" aria-label="Profile"></button>
     </div>
     <div class="globe-area">
       <div class="level-pill">⭐ Lv 12<small>Birdie Hunter</small></div>
@@ -5568,7 +5588,7 @@ function bindMe(){
 
 function settingsSheet(){
  const row=(k,ic,t,s)=>'<div class="set-row"><div class="si">'+ic+'</div><div class="st">'+t+'<small>'+s+'</small></div><button class="tog '+(SETTINGS[k]?'on':'')+'" data-k="'+k+'" aria-label="'+t+'"></button></div>';
- openSheet('<h2>⚙️ Settings</h2>'+row('parent','👪','Parent Controls','Parent PIN needed to buy points or add friends')+row('friends','🔒','Friends-only posts','Managed by Parent Controls')+row('notif','🔔','Notifications','Quest + friend challenge alerts')+row('sound','🔊','Sounds','Swing whooshes & cheers')+
+ openSheet('<div class="set-brand"><img src="brand/bq-mark-256.webp?v=logo1" width="52" height="52" alt=""><div><div class="nm">Birdie <em>Quest</em></div><small>Designed by Anders</small></div></div><h2>⚙️ Settings</h2>'+row('parent','👪','Parent Controls','Parent PIN needed to buy points or add friends')+row('friends','🔒','Friends-only posts','Managed by Parent Controls')+row('notif','🔔','Notifications','Quest + friend challenge alerts')+row('sound','🔊','Sounds','Swing whooshes & cheers')+
   '<div class="set-row"><div class="si">🔥</div><div class="st">Show streak<small>A quiet days-in-a-row count — no reminders</small></div><button class="tog '+(typeof dailyShowStreak==='function'&&dailyShowStreak()?'on':'')+'" data-k="streak" aria-label="Show streak"></button></div>'+
   '<div class="set-row"><div class="si">📏</div><div class="st">Distance units<small id="unitLbl">'+(SETTINGS.units==='m'?'Meters':'Yards')+'</small></div><button class="tog '+(SETTINGS.units==='m'?'on':'')+'" data-k="units" aria-label="Distance units"></button></div>'+
   '<div class="set-row"><div class="si">🏆</div><div class="st">Reset scores<small>Clears your bests and logged rounds</small></div><button class="btn small ghost" id="resetSc">Reset</button></div>'+
@@ -6854,16 +6874,7 @@ function pinDots(buf){
  let s=''; for(let i=0;i<4;i++) s+='<i class="'+(i<buf.length?'fill':'')+'"></i>'; return s;
 }
 function onbLogo(){
- return '<div class="onb-logo" aria-hidden="true"><svg viewBox="0 0 148 148" xmlns="http://www.w3.org/2000/svg">'+
-  '<defs><linearGradient id="bqlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe889"/><stop offset="100%" stop-color="#e8a800"/></linearGradient>'+
-  '<radialGradient id="bqball" cx="38%" cy="32%"><stop offset="0%" stop-color="#fff"/><stop offset="70%" stop-color="#e8eef2"/><stop offset="100%" stop-color="#c5ced6"/></radialGradient></defs>'+
-  '<circle cx="74" cy="74" r="70" fill="url(#bqlg)" opacity=".2"/>'+
-  '<circle cx="74" cy="80" r="46" fill="url(#bqball)" stroke="rgba(0,0,0,.12)" stroke-width="2"/>'+
-  '<path d="M58 62c8-10 22-14 32-8M54 80c10-4 22-2 30 8M70 54c2 10-2 22-12 28" fill="none" stroke="rgba(80,100,110,.28)" stroke-width="2"/>'+
-  '<path d="M96 40v52" stroke="#0b5d2e" stroke-width="4" stroke-linecap="round"/>'+
-  '<path d="M98 40l28 10-28 10z" fill="#ff4d5e"/>'+
-  '<path d="M98 40l28 10-28 10z" fill="#fff" opacity=".25"/>'+
-  '</svg></div>';
+ return '<div class="onb-logo" aria-hidden="true"><img src="brand/bq-icon-192.png?v=logo1" width="148" height="148" alt=""></div>';
 }
 
 function bindOnbStep(id){

@@ -1213,6 +1213,38 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .globe-avatar img,.globe-avatar .av-photo{background:transparent;object-fit:contain}
 .home-tile .ico.av img{background:transparent;object-fit:cover}
 #s-home .pfp img{object-fit:cover;background:transparent}
+ /* ===== Five improvements (ribbons, best-round trophy, globe pins, mini-games snap, settings footer) ===== */
+ .rib{position:absolute;z-index:3;font-size:10px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:#5a2d00;padding:3px 8px 3px 7px;border-radius:8px 8px 8px 2px;background:linear-gradient(180deg,#ffe27a,#ffb21f);box-shadow:0 2px 0 #c97f00,0 3px 6px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+ .rib.drop{color:#fff;background:linear-gradient(180deg,#c084fc,#7c3aed);box-shadow:0 2px 0 #5b21b6,0 3px 6px rgba(0,0,0,.25)}
+ .item .rib{top:14px;right:-5px}
+ .item .rib::after{content:"";position:absolute;right:0;bottom:-5px;border:3px solid transparent;border-left-color:#9a6200;border-top-color:#9a6200}
+ .item .rib.drop::after{border-left-color:#4c1d95;border-top-color:#4c1d95}
+ .gear .rib{top:-3px;left:-4px;font-size:8.5px;padding:2px 5px;border-radius:7px 7px 7px 2px}
+ .gear-row{padding-top:8px}
+ .rcard .bestb{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#5a3a00;padding:4px 9px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#ffbf2e);box-shadow:0 2px 0 #d99500,0 3px 8px rgba(0,0,0,.18)}
+ .rcard{position:relative}
+ .rcard .course{padding-right:0}
+ .rcard .bestb{top:auto;bottom:16px;right:16px}
+ .rcard.has-best .sc{padding-bottom:22px}
+ .globe-pins{position:absolute;inset:0;pointer-events:none;z-index:3}
+ .gpin{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;pointer-events:auto;cursor:pointer;border:2.5px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.35);transition:opacity .25s;padding:0}
+ .gpin.friend{background:linear-gradient(180deg,#5cc8ff,#1f86d6)}
+ .gpin.quest{background:linear-gradient(180deg,#ffe27a,#ffb21f);border-radius:9px}
+ .gpin.on{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.4)}
+ .gpin .tail{position:absolute;left:50%;bottom:-7px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+ .globe-tip{position:absolute;z-index:6;pointer-events:none;max-width:190px;padding:6px 10px;border-radius:12px;background:rgba(4,40,20,.92);color:#fff;font-size:11.5px;font-weight:800;line-height:1.3;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);transform:translate(-50%,-100%);opacity:0;transition:opacity .2s;white-space:normal}
+ .globe-tip.show{opacity:1}
+ .globe-tip b{display:block;font-size:12.5px;font-weight:900}
+ .globe-legend{position:absolute;left:10px;bottom:4px;display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:800;color:var(--skyL);pointer-events:none;z-index:3}
+ .globe-legend span{display:flex;align-items:center;gap:5px}
+ .globe-legend i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;display:inline-block}
+ .globe-legend i.q{border-radius:4px;background:linear-gradient(180deg,#ffe27a,#ffb21f)}
+ .globe-legend i.f{background:linear-gradient(180deg,#5cc8ff,#1f86d6)}
+ .mg-list{scroll-snap-type:y mandatory;scroll-padding-top:2px}
+ .mg-list .mg-item{scroll-snap-align:start}
+ .sheet.setmode{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+ .sheet.setmode .set-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:6px;scrollbar-width:none}
+ .sheet.setmode .set-foot{flex:none;padding:10px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(10,90,44,0),#0a5a2c 38%)}
 </style>
 </head>
 <body>
@@ -1237,6 +1269,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <div class="globe-area">
       <div class="level-pill">⭐ Lv 12<small>Birdie Hunter</small></div>
       <div class="streak-pill" id="streakPill">🔥 0<small>day streak</small></div>
+      <div class="globe-legend" aria-hidden="true"><span><i class="f"></i>Friends' rounds</span><span><i class="q"></i>Side Quests</span></div>
       <span class="spark" style="left:40px;top:90px">✦</span>
       <span class="spark" style="right:52px;top:120px;animation-delay:.7s">✦</span>
       <span class="spark" style="left:70px;bottom:60px;animation-delay:1.3s">✦</span>
@@ -1244,6 +1277,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="globe-wrap">
         <div class="globe-avatar" data-avatar="full"></div>
         <canvas id="globe" width="500" height="500"></canvas>
+        <div class="globe-pins" id="globePins"></div>
+        <div class="globe-tip" id="globeTip" role="status"></div>
         <div class="globe-hint">👆 drag to spin the world</div>
       </div>
     </div>
@@ -2665,6 +2700,14 @@ const ITEMS=[
  {id:'bag-tour',name:'Tour Bag',cat:'bag',type:'tour',color:'#1e3a5f',price:1500,r:'epic'},
  {id:'bag-mini',name:'Mini Carry',cat:'bag',type:'mini',color:'#ff6fae',price:700,r:'rare'},
 ];
+/* Daily-seeded "New" picks: same items all day, new picks tomorrow. The Daily Drop item gets its own ribbon. */
+function bqDayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function bqHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+let _newDay=null,_newSet=null;
+function newPicks(){const day=bqDayKey();if(_newDay===day&&_newSet)return _newSet;
+ const pool=ITEMS.filter(i=>!i.drop&&i.price>0).map(i=>i.id).sort((a,b)=>bqHash(day+'|'+a)-bqHash(day+'|'+b));
+ _newDay=day;_newSet=new Set(pool.slice(0,4));return _newSet}
+function ribbonHTML(it){if(!it)return '';if(it.drop)return '<span class="rib drop">⚡ Daily Drop</span>';return newPicks().has(it.id)?'<span class="rib">✨ New</span>':''}
 const owned=new Set(['cap-green','polo-green','shorts-khaki','shoes-white','club-putter']);
 const OWN_KEY='bq_owned';
 const OUTFIT_KEY='bq_outfits';
@@ -3301,7 +3344,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){ if(typeof ONB!=='u
 let toastT;
 function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 window.toast=toast;
-function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetWrap').classList.add('show')}
+function openSheet(html){$('#sheet').classList.remove('setmode');$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheetWrap').classList.add('show')}
 function closeSheet(){$('#sheetWrap').classList.remove('show');window.__tryCfg=null;if(typeof syncAv3View==='function')setTimeout(syncAv3View,30)}
 window.closeSheet=closeSheet;
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')closeSheet()});
@@ -3376,6 +3419,51 @@ gc.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-las
 const endDrag=()=>{dragging=false;vel=Math.max(-0.25,Math.min(0.25,vel))};
 gc.addEventListener('pointerup',endDrag);gc.addEventListener('pointercancel',endDrag);
 
+/* Globe pins: friends' recent rounds + Side Quest spots (local data only, works offline) */
+(function(){
+ const wrap=gc.parentElement, pinsEl=$('#globePins'), tip=$('#globeTip');
+ if(!wrap||!pinsEl) return;
+ const FR_SPOTS={FairwayFox:[-100,8,'Pebble Creek GC','shot 41 (+5)','yesterday'],PutterPup:[-55,-8,'Willow Bend Muni','drained a 20-ft putt','2 days ago'],EagleOtter:[-160,-22,'Eagle Ridge Junior','drove it 212 yds','3 days ago'],BirdieBear:[-25,-18,'Maple Hills CC','chipped in for birdie','last weekend']};
+ const Q_SPOTS=[[-135,-5],[-75,-32],[20,-5],[45,-25],[80,15],[120,-28],[150,-10],[-10,5],[100,30]];
+ const PINS=[];
+ try{Object.keys(FRIENDS).forEach(n=>{const f=FR_SPOTS[n];if(f)PINS.push({k:'friend',lon:f[0],lat:f[1],e:'⛳',title:n,sub:f[3]+' · '+f[2]+' · '+f[4]})})}catch(_){}
+ try{QUESTS.forEach((q,i)=>{const s=Q_SPOTS[i%Q_SPOTS.length];PINS.push({k:'quest',lon:s[0],lat:s[1],e:q.e,title:q.n,sub:'Side Quest · '+q.p+'/'+q.of+' · +'+q.r+' pts'})})}catch(_){}
+ function buildPins(){if(PINS.length)return;
+ try{Object.keys(FRIENDS).forEach(n=>{const f=FR_SPOTS[n];if(f)PINS.push({k:'friend',lon:f[0],lat:f[1],e:'⛳',title:n,sub:f[3]+' · '+f[2]+' · '+f[4]})})}catch(_){}
+ try{QUESTS.forEach((q,i)=>{const s=Q_SPOTS[i%Q_SPOTS.length];PINS.push({k:'quest',lon:s[0],lat:s[1],e:q.e,title:q.n,sub:'Side Quest · '+q.p+'/'+q.of+' · +'+q.r+' pts'})})}catch(_){}
+ if(!PINS.length)return;
+ pinsEl.innerHTML=PINS.map((p,i)=>'<button type="button" class="gpin '+p.k+'" data-i="'+i+'" aria-label="'+p.title+': '+p.sub+'"><span>'+(p.k==='friend'?'⛳':p.e)+'</span><i class="tail"></i></button>').join('');
+ }
+ let btns=[];
+ function bindPins(){btns=$$('.gpin',pinsEl);btns.forEach(b=>{
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.addEventListener('click',e=>{e.stopPropagation();const i=+b.dataset.i;if(tipFor===i)hideTip();else showTip(i)});
+ });}
+ let tipFor=-1, tipTimer=null;
+ function place(){
+  if(!PINS.length){buildPins();bindPins()}
+  const W=wrap.clientWidth||250, k=W/GW;
+  PINS.forEach((p,i)=>{
+   const q=proj(p.lon,p.lat), b=btns[i];
+   const X=(CX+R*q[0])*k, Y=(CY-R*q[1])*k;
+   const front=q[2]>0.12;
+   b.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px) scale('+(0.7+0.35*Math.max(0,q[2])).toFixed(2)+')';
+   b.style.opacity=front?Math.min(1,(q[2]-0.12)*4).toFixed(2):'0';
+   b.style.pointerEvents=front?'auto':'none';
+   b.style.zIndex=String(10+Math.round(q[2]*10));
+   p._x=X;p._y=Y;p._front=front;
+  });
+  if(tipFor>=0){const p=PINS[tipFor];if(!p._front){hideTip()}else{tip.style.left=Math.max(60,Math.min(W-60,p._x))+'px';tip.style.top=(p._y-20)+'px'}}
+ }
+ function hideTip(){tipFor=-1;tip.classList.remove('show');btns.forEach(b=>b.classList.remove('on'))}
+ function showTip(i){const p=PINS[i];tipFor=i;tip.innerHTML='<b>'+(p.k==='friend'?'⛳ ':'🗺️ ')+p.title+'</b>'+p.sub;tip.classList.add('show');btns.forEach((b,j)=>b.classList.toggle('on',j===i));place();
+  clearTimeout(tipTimer);tipTimer=setTimeout(hideTip,3500);try{sfx&&sfx('pop')}catch(_){}}
+ gc.addEventListener('pointerdown',()=>{if(tipFor>=0)hideTip()});
+ const _draw=drawGlobe;
+ drawGlobe=function(){_draw();place()};
+ window.__globePins={pins:PINS,hide:hideTip};
+})();
+
 /* ================= ROUNDS ================= */
 const ROUNDS=[
  {c:'Pebble Creek GC',d:'Sat, Nov 14, 2026',par:[4,3,5,4,4,3,4,5,4],s:[5,3,6,4,5,3,5,6,5],tee:'Junior tees · Sunny 62°'},
@@ -3386,18 +3474,19 @@ const ROUNDS=[
 ];
 function cls(d){return d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':'dbl'}
 function totals(r){const s=r.s.reduce((a,b)=>a+b,0),p=r.par.reduce((a,b)=>a+b,0);return{s,p,d:s-p}}
-function roundCard(r){const t=totals(r);
+function bestRoundIdx(){let sc=null;try{sc=SC}catch(_){}if(sc&&sc.round){const k=ROUNDS.findIndex(r=>totals(r).s===sc.round.s&&(!sc.round.c||r.c===sc.round.c));if(k>=0)return k}let bi=-1,bs=Infinity;ROUNDS.forEach((r,i)=>{const t=totals(r).s;if(t<bs){bs=t;bi=i}});return bi}
+function roundCard(r,i){const t=totals(r);const isBest=(typeof i==='number'&&i===bestRoundIdx());
  let sc='<div class="lab">Hole</div>'+r.par.map((_,i)=>'<div class="h">'+(i+1)+'</div>').join('')+
   '<div class="lab">Par</div>'+r.par.map(p=>'<div>'+p+'</div>').join('')+
   '<div class="lab">Score</div>'+r.s.map((s,i)=>'<div class="'+cls(s-r.par[i])+'">'+s+'</div>').join('');
  const birds=r.s.filter((s,i)=>s<r.par[i]).length, pars=r.s.filter((s,i)=>s===r.par[i]).length;
- return '<div class="rcard"><div class="course">⛳ '+r.c+'</div><div class="date">'+r.d+' · 9 holes</div>'+
+ return '<div class="rcard'+(isBest?' has-best':'')+'">'+(isBest?'<div class="bestb" title="Your best round compared to par">🏆 Best round</div>':'')+'<div class="course">⛳ '+r.c+'</div><div class="date">'+r.d+' · 9 holes</div>'+
   '<div class="scorerow"><div class="score">'+t.s+'</div><div class="topar '+(t.d<=3?'good':'')+'">'+(t.d>0?'+':'')+t.d+'</div>'+
   '<div class="meta">Par '+t.p+'<br>🐦 '+birds+' birdie'+(birds===1?'':'s')+'<br>✅ '+pars+' pars</div></div>'+
   '<div class="sc">'+sc+'</div><div class="legend"><span><i style="background:var(--sky)"></i>Birdie</span><span><i style="background:#d7f5df"></i>Par</span><span><i style="background:#ffd8b8"></i>Bogey</span><span><i style="background:var(--red)"></i>Double+</span></div></div>';
 }
 const track=$('#track');let rIdx=0;
-track.innerHTML=ROUNDS.map(roundCard).join('');
+track.innerHTML=ROUNDS.map((r,i)=>roundCard(r,i)).join('');
 $('#rdots').innerHTML=ROUNDS.map(()=>'<i></i>').join('');
 function setR(i,animate){const pad=Math.max(16,($('#carousel').clientWidth-300)/2);track.style.padding='0 '+pad+'px';rIdx=Math.max(0,Math.min(ROUNDS.length-1,i));track.style.transform='translateX('+(-rIdx*316)+'px)';
  $$('.rcard',track).forEach((c,k)=>c.classList.toggle('cur',k===rIdx));$$('#rdots i').forEach((d,k)=>d.classList.toggle('on',k===rIdx))}
@@ -3450,6 +3539,13 @@ $$('#mgList .play').forEach(b=>b.addEventListener('click',()=>{const g=GAMES[b.d
  playGame(+b.dataset.i)}));
 $('#mgMin').onclick=()=>{$('#mgCard').classList.add('min');$('#mgFab').classList.add('show')};
 $('#mgFab').onclick=()=>{$('#mgCard').classList.remove('min');$('#mgFab').classList.remove('show')};
+ (function(){const L=$('#mgList');let t=null;
+  function settle(){const max=L.scrollHeight-L.clientHeight;if(max<=0)return;const st=L.scrollTop;if(st<=1)return;
+   const lr=L.getBoundingClientRect();const offs=$$('.mg-item',L).map(e=>e.getBoundingClientRect().top-lr.top+st-2);
+   let best=offs[0];offs.forEach(o=>{if(Math.abs(o-st)<Math.abs(best-st))best=o});best=Math.max(0,Math.min(max,best));
+   if(Math.abs(best-st)>1)L.scrollTo({top:best,behavior:'smooth'});}
+  L.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(settle,140)},{passive:true});
+ })();
 /* ================= SCOREBOARD (localStorage 'bq_scores') ================= */
 const SB_KEY='bq_scores';
 const BASE_ROUNDS=ROUNDS.slice();
@@ -3470,7 +3566,7 @@ function saveScores(){try{localStorage.setItem(SB_KEY,JSON.stringify(SC))}catch(
 saveScores();
 // restore logged rounds into the rounds list
 if(SC.logged&&SC.logged.length){ROUNDS.unshift.apply(ROUNDS,SC.logged)}
-function renderRoundsList(){track.innerHTML=ROUNDS.map(roundCard).join('');$('#rdots').innerHTML=ROUNDS.map(()=>'<i></i>').join('');setR(0)}
+function renderRoundsList(){track.innerHTML=ROUNDS.map((r,i)=>roundCard(r,i)).join('');$('#rdots').innerHTML=ROUNDS.map(()=>'<i></i>').join('');setR(0)}
 const sgn=d=>(d>0?'+':'')+d;
 function renderScoreboard(){
  GAMES[0].d='Land it nearest the flag · Best: '+SC.ctp+' ft';
@@ -3531,7 +3627,7 @@ function renderShop(){
  const list=ITEMS.filter(i=>!i.drop&&(shopFilter==='all'||i.cat===shopFilter));
  $('#shopGrid').innerHTML=list.map(it=>{
   const own=owned.has(it.id),wear=isWearing(it);
-  return '<button class="item r-'+it.r+'" data-id="'+it.id+'"><div class="thumb">'+avatarSVG(applyItem(A,it),'front',{force3d:true})+'</div><span class="rar">'+RAR[it.r]+'</span>'+
+  return '<button class="item r-'+it.r+'" data-id="'+it.id+'">'+ribbonHTML(it)+'<div class="thumb">'+avatarSVG(applyItem(A,it),'front',{force3d:true})+'</div><span class="rar">'+RAR[it.r]+'</span>'+
    '<div class="nm">'+it.name+'</div>'+(own?'<span class="owned '+(wear?'eq':'')+'">'+(wear?'✓ Wearing':'Owned')+'</span>':'<div class="price"><i class="chip-ball" style="width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cfd8de);display:inline-block"></i>'+fmt(it.price)+'<small>pts</small></div>')+'</button>'}).join('');
  $$('#shopGrid .item').forEach(b=>b.onclick=()=>itemModal(itemById(b.dataset.id)));
  const d=ITEMS.find(i=>i.drop);
@@ -3687,7 +3783,7 @@ function renderGear(){
  const canNone=gearCat==='hat'||gearCat==='acc'||gearCat==='club'||gearCat==='bag';
  const noneOn=(gearCat==='hat'&&(A.hatType==='none'||!A.hatType))||(gearCat==='acc'&&(!A.accType||A.accType==='none')&&!normAcc(A).shades&&!normAcc(A).phones&&!normAcc(A).chain&&!normAcc(A).glove)||(gearCat==='club'&&(A.clubType==='none'))||(gearCat==='bag'&&(A.bagType==='none'||!A.bagType));
  if(canNone) html+='<button class="gear '+(noneOn?'on':'')+'" data-none="1"><div class="gt" style="display:grid;place-items:center;font-size:28px">🚫</div>None</button>';
- html+=list.map(it=>'<button class="gear '+(isWearing(it)?'on':'')+'" data-id="'+it.id+'"><div class="gt">'+avatarSVG(applyItem(A,it),'front',{force3d:true})+'</div>'+it.name+(owned.has(it.id)?'':'<span class="lock">🔒</span>')+'</button>').join('')+'</div>';
+ html+=list.map(it=>'<button class="gear '+(isWearing(it)?'on':'')+'" data-id="'+it.id+'">'+ribbonHTML(it)+'<div class="gt">'+avatarSVG(applyItem(A,it),'front',{force3d:true})+'</div>'+it.name+(owned.has(it.id)?'':'<span class="lock">🔒</span>')+'</button>').join('')+'</div>';
  gp.innerHTML=html;
  $$('.gear',gp).forEach(b=>b.onclick=()=>{
   if(b.dataset.none){
@@ -5293,8 +5389,8 @@ function scrambleResults(Ateam,Bteam,rec,tie){
 
 function enhanceRoundCard(){
  const _old=roundCard;
- roundCard=function(r){
-  let html=_old(r);
+ roundCard=function(r,i){
+  let html=_old(r,i);
   if(r.format&&FMT[r.format]){
    const badge='<span class="fmt-badge">'+FMT[r.format].e+' '+FMT[r.format].n+'</span>';
    const pals=r.players&&r.players.length?'<div class="rpals">'+r.players.map(p=>'<span class="uav">'+avatarSVG(p.id==='me'?A:avCfg(p.av||'anders'),'front')+'</span>').join('')+'<em>'+(r.headline||'')+'</em></div>':'';
@@ -5588,12 +5684,13 @@ function bindMe(){
 
 function settingsSheet(){
  const row=(k,ic,t,s)=>'<div class="set-row"><div class="si">'+ic+'</div><div class="st">'+t+'<small>'+s+'</small></div><button class="tog '+(SETTINGS[k]?'on':'')+'" data-k="'+k+'" aria-label="'+t+'"></button></div>';
- openSheet('<div class="set-brand"><img src="brand/bq-mark-256.webp?v=logo1" width="52" height="52" alt=""><div><div class="nm">Birdie <em>Quest</em></div><small>Designed by Anders</small></div></div><h2>⚙️ Settings</h2>'+row('parent','👪','Parent Controls','Parent PIN needed to buy points or add friends')+row('friends','🔒','Friends-only posts','Managed by Parent Controls')+row('notif','🔔','Notifications','Quest + friend challenge alerts')+row('sound','🔊','Sounds','Swing whooshes & cheers')+
+ openSheet('<div class="set-scroll"><div class="set-brand"><img src="brand/bq-mark-256.webp?v=logo1" width="52" height="52" alt=""><div><div class="nm">Birdie <em>Quest</em></div><small>Designed by Anders</small></div></div><h2>⚙️ Settings</h2>'+row('parent','👪','Parent Controls','Parent PIN needed to buy points or add friends')+row('friends','🔒','Friends-only posts','Managed by Parent Controls')+row('notif','🔔','Notifications','Quest + friend challenge alerts')+row('sound','🔊','Sounds','Swing whooshes & cheers')+
   '<div class="set-row"><div class="si">🔥</div><div class="st">Show streak<small>A quiet days-in-a-row count — no reminders</small></div><button class="tog '+(typeof dailyShowStreak==='function'&&dailyShowStreak()?'on':'')+'" data-k="streak" aria-label="Show streak"></button></div>'+
   '<div class="set-row"><div class="si">📏</div><div class="st">Distance units<small id="unitLbl">'+(SETTINGS.units==='m'?'Meters':'Yards')+'</small></div><button class="tog '+(SETTINGS.units==='m'?'on':'')+'" data-k="units" aria-label="Distance units"></button></div>'+
   '<div class="set-row"><div class="si">🏆</div><div class="st">Reset scores<small>Clears your bests and logged rounds</small></div><button class="btn small ghost" id="resetSc">Reset</button></div>'+
-  '<button class="btn ghost" style="width:100%;margin-top:16px" type="button" id="replayOnb">🔁 Replay setup</button>'+
-  '<button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeSheet()">Done</button>');
+  '</div><div class="set-foot"><button class="btn ghost" style="width:100%;margin-top:6px" type="button" id="replayOnb">🔁 Replay setup</button>'+
+  '<button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeSheet()">Done</button></div>');
+ $('#sheet').classList.add('setmode');
  const ro=$('#replayOnb'); if(ro) ro.onclick=()=>{closeSheet(); if(typeof startOnboard==='function') startOnboard({replay:true});};
  const rb=$('#resetSc');rb.onclick=()=>{if(!rb.dataset.arm){rb.dataset.arm='1';rb.textContent='Tap to confirm';rb.classList.add('danger');setTimeout(()=>{if(rb.isConnected&&rb.dataset.arm){delete rb.dataset.arm;rb.textContent='Reset';rb.classList.remove('danger')}},3500);return}
   delete rb.dataset.arm;resetScores();rb.textContent='Done ✓';rb.classList.remove('danger');toast('🏆 Scores reset to starting bests')};
